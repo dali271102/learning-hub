@@ -1,0 +1,65 @@
+﻿@model List<LearnHub.Models.ProgressItem>
+@{
+    ViewData["Title"] = "My progress";
+    var avg = Model.Any() ? (int)Model.Average(m => m.Enrollment.Progress) : 0;
+}
+
+<div class="hero">
+    <h1><i class="bi bi-graph-up-arrow"></i> My progress</h1>
+    <p>Follow your courses and pick up where you left off.</p>
+    <a class="btn btn-light" asp-controller="Catalog" asp-action="Index"><i class="bi bi-grid"></i> Browse the catalog</a>
+</div>
+
+<div class="stats">
+    <div class="stat teal"><span><i class="bi bi-journal-bookmark"></i> Enrolled courses</span><strong>@Model.Count</strong></div>
+    <div class="stat purple"><span><i class="bi bi-trophy"></i> Completed courses</span><strong>@Model.Count(m => m.Enrollment.Progress == 100)</strong></div>
+    <div class="stat orange"><span><i class="bi bi-check2-square"></i> Lessons completed</span><strong>@Model.Sum(m => m.Done)</strong></div>
+    <div class="stat blue"><span><i class="bi bi-speedometer"></i> Average progress</span><strong>@avg%</strong></div>
+</div>
+
+<h4 class="mb-3">My courses</h4>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">You are not enrolled in any course yet. <a asp-controller="Catalog" asp-action="Index">Browse the catalog</a> to start learning.</p>
+}
+
+<div class="grid">
+    @foreach (var m in Model)
+    {
+        var e = m.Enrollment;
+        <div class="ccard">
+            <div class="d-flex justify-content-between align-items-start">
+                <span class="tag">@e.Course?.Category?.Name</span>
+                @if (e.Progress == 100)
+                {
+                    <span class="tag"><i class="bi bi-patch-check-fill"></i> Completed</span>
+                }
+            </div>
+            <h5 class="mt-2">@e.Course?.Title</h5>
+            <p class="text-muted mb-2"><i class="bi bi-person"></i> @e.Course?.Instructor</p>
+
+            <div class="bar"><div style="width:@(e.Progress)%"></div></div>
+            <div class="small mb-2"><strong>@e.Progress%</strong> &middot; @m.Done of @m.Total lessons</div>
+
+            @if (m.Next != null)
+            {
+                <div class="small text-muted mb-3"><i class="bi bi-play-circle"></i> Next: @m.Next.Title</div>
+            }
+            else if (m.Total > 0)
+            {
+                <div class="small text-muted mb-3"><i class="bi bi-check-circle"></i> All lessons completed</div>
+            }
+            else
+            {
+                <div class="small text-muted mb-3"><i class="bi bi-hourglass"></i> No lessons yet</div>
+            }
+
+            @if (e.Progress == 100) { <a class="btn btn-warning btn-sm me-1" asp-action="Certificate" asp-route-id="@e.Id"><i class="bi bi-award"></i> Certificate</a> }
+            <a class="btn btn-primary btn-sm" asp-controller="Catalog" asp-action="Details" asp-route-id="@e.CourseId">
+                <i class="bi bi-arrow-right-circle"></i> @(e.Progress == 100 ? "Review" : "Continue")
+            </a>
+        </div>
+    }
+</div>
+

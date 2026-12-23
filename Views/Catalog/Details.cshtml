@@ -1,0 +1,99 @@
+﻿@model LearnHub.Models.Course
+@{
+    ViewData["Title"] = Model.Title;
+    var lessons = (List<Lesson>)ViewBag.Lessons;
+    var enrollment = (Enrollment?)ViewBag.Enrollment;
+    var done = (HashSet<int>)ViewBag.Done;
+    var quizzes = (List<Quiz>)ViewBag.Quizzes;
+    var best = (Dictionary<int, int>)ViewBag.Best;
+}
+
+<div class="hero">
+    <h1>@Model.Title</h1>
+    <p>By @Model.Instructor</p>
+    <span class="tag">@Model.Level</span>
+    <span class="tag">@Model.DurationHours h</span>
+    <span class="tag">@Model.Category?.Name</span>
+</div>
+
+@if (enrollment == null)
+{
+    <form asp-action="Enroll" method="post" class="mb-4">
+        <input type="hidden" name="courseId" value="@Model.Id" />
+        <button class="btn btn-primary"><i class="bi bi-rocket-takeoff"></i> Enroll in this course</button>
+    </form>
+}
+else
+{
+    <div class="mb-4">
+        <strong>Your progress: @enrollment.Progress%</strong>
+        @if (enrollment.Progress == 100) { <a class="btn btn-warning btn-sm ms-2" asp-controller="Progress" asp-action="Certificate" asp-route-id="@enrollment.Id"><i class="bi bi-award"></i> Get certificate</a> }
+        <div class="bar"><div style="width:@(enrollment.Progress)%"></div></div>
+    </div>
+}
+
+<h4>Lessons (@lessons.Count)</h4>
+@foreach (var l in lessons)
+{
+    var isPdf = l.Type == "PDF";
+    <div class="lesson">
+        <div class="num">@l.Position</div>
+        <div class="flex-grow-1">
+            <strong><i class="bi @(isPdf ? "bi-file-earmark-pdf" : "bi-play-circle")"></i> @l.Title</strong>
+            <span class="tag">@(isPdf ? "PDF" : "Video")</span>
+            @if (enrollment != null)
+            {
+                <div class="text-muted small">@l.Content</div>
+                if (isPdf && !string.IsNullOrWhiteSpace(l.PdfFile))
+                {
+                    <a href="/uploads/@l.PdfFile" target="_blank" class="me-3"><i class="bi bi-file-earmark-pdf"></i> Open PDF</a>
+                    <a href="/uploads/@l.PdfFile" download><i class="bi bi-download"></i> Download</a>
+                }
+                else if (!isPdf && !string.IsNullOrWhiteSpace(l.VideoUrl))
+                {
+                    <a href="@l.VideoUrl" target="_blank"><i class="bi bi-play-btn"></i> Watch video</a>
+                }
+            }
+            else
+            {
+                <div class="text-muted small">Enroll to unlock this lesson.</div>
+            }
+        </div>
+        @if (enrollment != null)
+        {
+            if (done.Contains(l.Id))
+            {
+                <span class="tag"><i class="bi bi-check-circle-fill"></i> Completed</span>
+            }
+            else
+            {
+                <form asp-action="Complete" method="post">
+                    <input type="hidden" name="lessonId" value="@l.Id" />
+                    <button class="btn btn-outline-success btn-sm"><i class="bi bi-check-circle"></i> Mark as completed</button>
+                </form>
+            }
+        }
+    </div>
+}
+
+@if (enrollment != null && quizzes.Any())
+{
+    <h4 class="mt-4">Quizzes</h4>
+    foreach (var q in quizzes)
+    {
+        <div class="lesson">
+            <div class="num"><i class="bi bi-patch-question"></i></div>
+            <div class="flex-grow-1">
+                <strong>@q.Title</strong>
+                <div class="text-muted small">@q.Questions.Count questions
+                    @if (best.ContainsKey(q.Id)) { <span> &middot; Best score: @best[q.Id]%</span> }
+                </div>
+            </div>
+            <a class="btn btn-primary btn-sm" asp-controller="Quiz" asp-action="Take" asp-route-id="@q.Id"><i class="bi bi-pencil-square"></i> @(best.ContainsKey(q.Id) ? "Retake" : "Take quiz")</a>
+        </div>
+    }
+}
+
+<a asp-action="Index" class="d-inline-block mt-3"><i class="bi bi-arrow-left"></i> Back to catalog</a>
+
+

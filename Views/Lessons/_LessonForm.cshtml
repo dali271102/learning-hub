@@ -1,0 +1,61 @@
+﻿@model LearnHub.Models.Lesson
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="CourseId" class="form-label"></label>
+        <select asp-for="CourseId" class="form-select" asp-items="ViewBag.CourseId"></select>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Position" class="form-label"></label>
+        <input asp-for="Position" class="form-control" />
+        <span asp-validation-for="Position" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Title" class="form-label"></label>
+    <input asp-for="Title" class="form-control" />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Type" class="form-label"></label>
+    <select asp-for="Type" id="lessonType" class="form-select">
+        <option value="Video">Video</option>
+        <option value="PDF">PDF document</option>
+    </select>
+</div>
+
+<div class="mb-3" id="videoBox">
+    <label asp-for="VideoUrl" class="form-label"></label>
+    <input asp-for="VideoUrl" class="form-control" placeholder="https://www.youtube.com/watch?v=..." />
+    <span asp-validation-for="VideoUrl" class="text-danger"></span>
+</div>
+
+<div class="mb-3" id="pdfBox">
+    <label class="form-label">PDF file</label>
+    <input type="file" name="pdf" accept=".pdf" class="form-control" />
+    @if (!string.IsNullOrEmpty(Model.PdfFile))
+    {
+        <div class="small text-muted mt-1">
+            Current file: <a href="/uploads/@Model.PdfFile" target="_blank">open PDF</a>. Choose a new one only to replace it.
+        </div>
+    }
+</div>
+
+<div class="mb-3">
+    <label asp-for="Content" class="form-label"></label>
+    <textarea asp-for="Content" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Content" class="text-danger"></span>
+</div>
+
+<script>
+    const typeSelect = document.getElementById('lessonType');
+    function toggleType() {
+        const isPdf = typeSelect.value === 'PDF';
+        document.getElementById('pdfBox').style.display = isPdf ? 'block' : 'none';
+        document.getElementById('videoBox').style.display = isPdf ? 'none' : 'block';
+    }
+    typeSelect.addEventListener('change', toggleType);
+    toggleType();
+</script>

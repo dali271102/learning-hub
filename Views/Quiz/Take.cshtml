@@ -1,0 +1,33 @@
+﻿@model LearnHub.Models.Quiz
+@{ ViewData["Title"] = Model.Title; }
+
+<div class="hero">
+    <h1><i class="bi bi-patch-question"></i> @Model.Title</h1>
+    <p>@Model.Course?.Title &middot; @Model.Questions.Count questions</p>
+</div>
+
+@if (!Model.Questions.Any())
+{
+    <p class="text-muted">This quiz has no questions yet.</p>
+}
+else
+{
+    <form asp-action="Submit" asp-route-id="@Model.Id" method="post">
+        @{ var n = 1; }
+        @foreach (var q in Model.Questions)
+        {
+            <div class="lesson d-block">
+                <strong>@n. @q.Text</strong>
+                <div class="mt-2">
+                    <label class="d-block"><input type="radio" name="answers[@q.Id]" value="A" /> @q.OptionA</label>
+                    <label class="d-block"><input type="radio" name="answers[@q.Id]" value="B" /> @q.OptionB</label>
+                    <label class="d-block"><input type="radio" name="answers[@q.Id]" value="C" /> @q.OptionC</label>
+                    <label class="d-block"><input type="radio" name="answers[@q.Id]" value="D" /> @q.OptionD</label>
+                </div>
+            </div>
+            n++;
+        }
+        <button class="btn btn-primary mt-2"><i class="bi bi-send"></i> Submit answers</button>
+        <a asp-controller="Catalog" asp-action="Details" asp-route-id="@Model.CourseId" class="ms-2">Cancel</a>
+    </form>
+}

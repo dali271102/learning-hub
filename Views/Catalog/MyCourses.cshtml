@@ -1,0 +1,24 @@
+﻿@model List<LearnHub.Models.Enrollment>
+@{ ViewData["Title"] = "My courses"; }
+
+<h1 class="mb-3">My courses</h1>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">You are not enrolled in any course yet. <a asp-action="Index">Browse the catalog</a>.</p>
+}
+
+<div class="grid">
+    @foreach (var e in Model)
+    {
+        <div class="ccard">
+            <span class="tag">@e.Course?.Category?.Name</span>
+            <h5>@e.Course?.Title</h5>
+            <p class="text-muted mb-2"><i class="bi bi-person"></i> @e.Course?.Instructor</p>
+            <div class="bar"><div style="width:@(e.Progress)%"></div></div>
+            <div class="small mb-3">@e.Progress% completed</div>
+            <a class="btn btn-primary btn-sm" asp-action="Details" asp-route-id="@e.CourseId">Continue</a>
+        </div>
+    }
+</div>
+

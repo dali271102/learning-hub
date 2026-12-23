@@ -1,0 +1,49 @@
+﻿@model LearnHub.Models.Course
+@inject LearnHub.Data.LearnContext Db
+@{
+    ViewData["Title"] = Model.Title;
+    var lessons = Db.Lessons.Where(l => l.CourseId == Model.Id).OrderBy(l => l.Position).ToList();
+    var students = Db.Enrollments.Count(e => e.CourseId == Model.Id);
+}
+
+<div class="hero">
+    <h1>@Model.Title</h1>
+    <p>By @Model.Instructor</p>
+    <span class="tag">@Model.Level</span>
+    <span class="tag">@Model.DurationHours h</span>
+    <span class="tag">@Model.Category?.Name</span>
+    <span class="tag">@students enrolled</span>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="m-0">Lessons (@lessons.Count)</h4>
+    <a class="btn btn-primary" asp-controller="Lessons" asp-action="Create"><i class="bi bi-plus-lg"></i> Add lesson</a>
+</div>
+
+@if (!lessons.Any())
+{
+    <p class="text-muted">No lessons yet for this course.</p>
+}
+@foreach (var l in lessons)
+{
+    <div class="lesson">
+        <div class="num">@l.Position</div>
+        <div class="flex-grow-1">
+            <strong>@l.Title</strong>
+            <div class="text-muted small">@l.Content</div>
+            @if (!string.IsNullOrWhiteSpace(l.VideoUrl))
+            {
+                <a href="@l.VideoUrl" target="_blank"><i class="bi bi-play-btn"></i> Watch video</a>
+            }
+        </div>
+        @if (!string.IsNullOrWhiteSpace(l.PdfFile)) { <a href="/uploads/@l.PdfFile" target="_blank" class="me-3"><i class="bi bi-file-earmark-pdf"></i> PDF</a> }
+        <a asp-controller="Lessons" asp-action="Edit" asp-route-id="@l.Id">Edit</a>
+    </div>
+}
+
+<div class="mt-4">
+    <a asp-action="Edit" asp-route-id="@Model.Id">Edit course</a> |
+    <a asp-action="Index">Back to list</a>
+</div>
+
+

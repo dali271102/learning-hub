@@ -1,0 +1,12 @@
+﻿@model LearnHub.Models.Lesson
+@{ ViewData["Title"] = "Edit lesson"; }
+
+<h1 class="mb-3"><i class="bi bi-pencil-square"></i> Edit lesson</h1>
+
+<form asp-action="Edit" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <partial name="_LessonForm" model="Model" />
+    <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Save</button>
+    <a asp-action="Index" class="ms-2">Back to list</a>
+</form>
